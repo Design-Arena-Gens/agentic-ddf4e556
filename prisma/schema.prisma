@@ -1,0 +1,50 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id          String   @id @default(cuid())
+  telegramId  Int      @unique
+  username    String?  @db.VarChar(64)
+  firstName   String?  @db.VarChar(128)
+  lastName    String?  @db.VarChar(128)
+  timezone    String   @default("Asia/Kolkata")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  tasks       Task[]
+}
+
+enum TaskStatus {
+  open
+  done
+}
+
+enum TaskPriority {
+  high
+  normal
+  low
+}
+
+model Task {
+  id                String        @id @default(cuid())
+  user              User          @relation(fields: [userId], references: [id])
+  userId            String
+  title             String
+  notes             String?
+  rawInput          String
+  dueAt             DateTime
+  earlyReminderAt   DateTime?
+  reminderSent      Boolean       @default(false)
+  earlyReminderSent Boolean       @default(false)
+  status            TaskStatus    @default(open)
+  priority          TaskPriority  @default(normal)
+  tags              String[]
+  completedAt       DateTime?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+}
